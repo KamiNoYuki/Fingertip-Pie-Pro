@@ -1,0 +1,43 @@
+FingertipPie Pro (指尖派Pro)
+Copyright 2026 KamiNoYuki
+
+This product includes software developed by KamiNoYuki, licensed under the
+Apache License, Version 2.0 (see the LICENSE file).
+
+================================================================================
+Brand Name & Mascot Artwork Reservation (All Rights Reserved)
+================================================================================
+
+While the source code of this project is licensed under the Apache License,
+Version 2.0, the project brand names ("指尖派Pro", "FingertipPie Pro", and
+"com.sho.fingertip.pie.pro") and the "朝阳金" (Morning Sun Gold) mascot artwork
+and derived launcher/splash/brand visual assets—specifically including files under:
+  - assets/brand/
+  - assets/images/app_logo.png
+  - android/app/src/main/res/mipmap-*/ & drawable-*/
+  - ios/Runner/Assets.xcassets/
+  - windows/runner/resources/app_icon.ico
+  - web/icons/ & web/favicon.png
+—remain Copyright (c) 2026 KamiNoYuki, All Rights Reserved.
+
+Except as strictly required for building, testing, or redistributing unmodified
+source snapshots of this repository, no license or trademark right is granted to
+use the brand names or mascot artwork for commercial distribution, derivative
+products, app store listings, or confusingly similar forks. Modified derivative
+works MUST replace these brand assets and product identifiers with your own.
+
+================================================================================
+Third-Party Notices
+================================================================================
+
+1. Noto Sans SC Font
+   Files: assets/fonts/NotoSansSC-Regular.ttf, assets/fonts/NotoSansSC-Bold.ttf
+   License: SIL Open Font License 1.1 (see assets/fonts/OFL-NotoSansSC.txt)
+
+2. Closed-Source Android Location SDK (Optional Build Dependency)
+   Dependency: com.amap.api:location:6.5.1 (AutoNavi / AMap Location SDK)
+   Note: When building the Android target with Gradle, the closed-source AMap
+   Location SDK binary is resolved from its upstream repository under its
+   respective provider terms and SDK privacy/compliance requirements. It is NOT
+   covered by the Apache License 2.0 and is not redistributed in source form
+   inside this repository.
