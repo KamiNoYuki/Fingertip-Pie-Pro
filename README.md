@@ -10,11 +10,7 @@
   <img alt="Platform: Android | iOS | Windows" src="https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Windows-C97A16">
 </p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/showcase/hero-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/showcase/hero-light.png">
-  <img alt="指尖派Pro 实机运行界面总览" src="docs/assets/showcase/hero-light.png" width="100%">
-</picture>
+<img alt="指尖派Pro 实机运行界面总览" src="docs/assets/showcase/hero-light.png" width="100%">
 
 </div>
 
@@ -27,7 +23,7 @@
 
 ## 界面预览
 
-> 图示均采集自 Android 真机实机界面，展示数据为脱敏演示样本；页面配色会随当前 GitHub 浅色 / 深色主题自动切换。
+> 图示均采集自 Android 真机实机界面，展示数据为脱敏演示样本；正文默认直接展示浅色模式，深色模式完整截图收纳在下方折叠组中。
 
 ### 浅色 / 深色双主题对比
 
@@ -38,58 +34,38 @@
 ### 活动发现、详情与预报名
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/showcase/feature-activity-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/showcase/feature-activity-light.png">
-    <img alt="活动广场、活动详情、预报名队列与统一登录实机截图" src="docs/assets/showcase/feature-activity-light.png" width="100%">
-  </picture>
+  <img alt="活动广场、活动详情、预报名队列与统一登录实机截图（浅色模式）" src="docs/assets/showcase/feature-activity-light.png" width="100%">
 </p>
 
 ### 周课表、个人中心与积分体测
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/showcase/feature-campus-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/showcase/feature-campus-light.png">
-    <img alt="周课表与日程、个人中心、完满积分与体测成绩实机截图" src="docs/assets/showcase/feature-campus-light.png" width="100%">
-  </picture>
+  <img alt="周课表与日程、个人中心、完满积分与体测成绩实机截图（浅色模式）" src="docs/assets/showcase/feature-campus-light.png" width="100%">
 </p>
 
 ### 扫码定位签到、偏好设置与关于
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/showcase/feature-tools-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/showcase/feature-tools-light.png">
-    <img alt="扫码签到签退、定位签到、偏好与隐私及关于应用实机截图" src="docs/assets/showcase/feature-tools-light.png" width="100%">
-  </picture>
+  <img alt="扫码签到签退、定位签到、偏好与隐私及关于应用实机截图（浅色模式）" src="docs/assets/showcase/feature-tools-light.png" width="100%">
 </p>
 
 <details>
-<summary>展开查看另一套主题的完整 12 页实机截图</summary>
+<summary>展开查看深色模式完整实机截图</summary>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/showcase/feature-activity-light.png">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/showcase/feature-activity-dark.png">
-    <img alt="另一主题：活动广场、活动详情、预报名队列与统一登录" src="docs/assets/showcase/feature-activity-dark.png" width="100%">
-  </picture>
+  <img alt="深色模式：指尖派Pro 实机运行界面总览" src="docs/assets/showcase/hero-dark.png" width="100%">
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/showcase/feature-campus-light.png">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/showcase/feature-campus-dark.png">
-    <img alt="另一主题：周课表与日程、个人中心、完满积分与体测成绩" src="docs/assets/showcase/feature-campus-dark.png" width="100%">
-  </picture>
+  <img alt="深色模式：活动广场、活动详情、预报名队列与统一登录" src="docs/assets/showcase/feature-activity-dark.png" width="100%">
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/showcase/feature-tools-light.png">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/showcase/feature-tools-dark.png">
-    <img alt="另一主题：扫码签到签退、定位签到、偏好与隐私及关于应用" src="docs/assets/showcase/feature-tools-dark.png" width="100%">
-  </picture>
+  <img alt="深色模式：周课表与日程、个人中心、完满积分与体测成绩" src="docs/assets/showcase/feature-campus-dark.png" width="100%">
+</p>
+
+<p align="center">
+  <img alt="深色模式：扫码签到签退、定位签到、偏好与隐私及关于应用" src="docs/assets/showcase/feature-tools-dark.png" width="100%">
 </p>
 
 </details>
