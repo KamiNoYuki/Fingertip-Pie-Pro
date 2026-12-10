@@ -1,11 +1,98 @@
-# 指尖派Pro（FingertipPie Pro）
+<div align="center">
 
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+<h1>指尖派Pro（FingertipPie Pro）</h1>
+
+<p>跨平台 Flutter 校园活动与周课表客户端工程</p>
+
+<p>
+  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue.svg"></a>
+  <img alt="Flutter >= 3.50.1" src="https://img.shields.io/badge/Flutter-%3E%3D3.50.1-02569B?logo=flutter&logoColor=white">
+  <img alt="Platform: Android | iOS | Windows" src="https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Windows-C97A16">
+</p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/showcase/hero-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/showcase/hero-light.png">
+  <img alt="指尖派Pro 实机运行界面总览" src="docs/assets/showcase/hero-light.png" width="100%">
+</picture>
+
+</div>
 
 **指尖派Pro** 是一个基于 **Flutter + Riverpod + Dio + GoRouter** 构建的跨平台客户端工程，覆盖活动浏览、实时名额/团队校验报名、扫码与定位签到/签退、评价作品提交、重庆移通学院周课表与个人日程管理、成绩与体测概览等完整功能链路。
 
 > [!IMPORTANT]
 > 本公开仓库遵循 **代码开源、配置与凭据完全外置** 原则，不包含任何真实后端域名、接口路径文档、加密密钥、私有测试账号或更新签名密钥。仓库内置符合 RFC 2606 规范的占位默认值（`*.example.invalid` 与示例路径 `/api/v1/...`），可直接运行静态分析、单元测试与组件测试；如需连接真实服务，请通过 `--dart-define` 或本地忽略配置文件自行注入。
+
+---
+
+## 界面预览
+
+> 图示均采集自 Android 真机实机界面，展示数据为脱敏演示样本；页面配色会随当前 GitHub 浅色 / 深色主题自动切换。
+
+### 浅色 / 深色双主题对比
+
+<p align="center">
+  <img alt="浅色模式与深色模式界面对比" src="docs/assets/showcase/theme-comparison.png" width="100%">
+</p>
+
+### 活动发现、详情与预报名
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/showcase/feature-activity-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/showcase/feature-activity-light.png">
+    <img alt="活动广场、活动详情、预报名队列与统一登录实机截图" src="docs/assets/showcase/feature-activity-light.png" width="100%">
+  </picture>
+</p>
+
+### 周课表、个人中心与积分体测
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/showcase/feature-campus-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/showcase/feature-campus-light.png">
+    <img alt="周课表与日程、个人中心、完满积分与体测成绩实机截图" src="docs/assets/showcase/feature-campus-light.png" width="100%">
+  </picture>
+</p>
+
+### 扫码定位签到、偏好设置与关于
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/showcase/feature-tools-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/showcase/feature-tools-light.png">
+    <img alt="扫码签到签退、定位签到、偏好与隐私及关于应用实机截图" src="docs/assets/showcase/feature-tools-light.png" width="100%">
+  </picture>
+</p>
+
+<details>
+<summary>展开查看另一套主题的完整 12 页实机截图</summary>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/showcase/feature-activity-light.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/showcase/feature-activity-dark.png">
+    <img alt="另一主题：活动广场、活动详情、预报名队列与统一登录" src="docs/assets/showcase/feature-activity-dark.png" width="100%">
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/showcase/feature-campus-light.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/showcase/feature-campus-dark.png">
+    <img alt="另一主题：周课表与日程、个人中心、完满积分与体测成绩" src="docs/assets/showcase/feature-campus-dark.png" width="100%">
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/showcase/feature-tools-light.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/showcase/feature-tools-dark.png">
+    <img alt="另一主题：扫码签到签退、定位签到、偏好与隐私及关于应用" src="docs/assets/showcase/feature-tools-dark.png" width="100%">
+  </picture>
+</p>
+
+</details>
 
 ---
 
