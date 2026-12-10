@@ -6,7 +6,7 @@
 
 <p>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue.svg"></a>
-  <img alt="Flutter >= 3.50.1" src="https://img.shields.io/badge/Flutter-%3E%3D3.50.1-02569B?logo=flutter&logoColor=white">
+  <img alt="Flutter 3.50.1+" src="https://img.shields.io/badge/Flutter-3.50.1%2B-02569B?logo=flutter&logoColor=white">
   <img alt="Platform: Android | iOS | Windows" src="https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Windows-C97A16">
 </p>
 
