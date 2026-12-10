@@ -33,7 +33,7 @@ flutter pub get
 
 仓库已提供脱敏配置模板 [`config/dart_defines.example.json`](config/dart_defines.example.json)：
 
-1. 复制模板为本地私有配置（已被 `.gitignore` 忽略，不会被 Git 追踪）：
+1. 复制模板为本地私有配置：
 
    ```bash
    cp config/dart_defines.example.json config/dart_defines.local.json
@@ -53,7 +53,7 @@ flutter pub get
    flutter build apk --release --dart-define-from-file=config/dart_defines.local.json
    ```
 
-   > 若在 Android 上配置自定义应用签名与本地 Gradle 变量（如 `CLIENT_SIGN_KEY`），请在本地未追踪的 `android/key.properties` 与 `android/local.properties` 中填写，切勿提交到版本库。
+   > 若在 Android 上配置自定义应用签名与本地 Gradle 变量（如 `CLIENT_SIGN_KEY`），请在本地未追踪的 `android/key.properties` 与 `android/local.properties` 中填写。
 
 ---
 
