@@ -8,6 +8,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/network/api_result.dart';
 import '../../../../core/network/auth_interceptor.dart';
 import '../../../../core/utils/app_logger.dart';
+import '../../domain/user_identity_verifier.dart';
 import '../models/user_model.dart';
 
 class UserRepository {
@@ -77,11 +78,24 @@ class UserRepository {
       if (data is! Map<String, dynamic>) {
         return const ApiResult.failure(ApiException('用户信息格式异常，请稍后重试。'));
       }
-      final user = UserModel.fromJson(data);
-      if (cacheIdentity != null && user.openId != cacheIdentity) {
-        return const ApiResult.failure(
-          ApiException('账号信息与当前登录身份不一致，请退出后重新登录。'),
+      final parsedUser = UserModel.fromJson(data);
+      var user = parsedUser;
+      if (cacheIdentity != null) {
+        final verifiedUser = verifyUserIdentity(
+          user: parsedUser,
+          expectedOpenId: cacheIdentity,
+          token: _resolveToken(
+            sessionToken,
+            response.requestOptions.headers['Authorization'] ??
+                response.requestOptions.headers['authorization'],
+          ),
         );
+        if (verifiedUser == null) {
+          return const ApiResult.failure(
+            ApiException('账号信息与当前登录身份不一致，请退出后重新登录。'),
+          );
+        }
+        user = verifiedUser;
       }
       if (isCurrent?.call() != false) {
         await saveCached(user, cacheIdentity: cacheIdentity);
@@ -94,6 +108,20 @@ class UserRepository {
       appLogger.w('user.fetch.invalid_response');
       return const ApiResult.failure(ApiException('用户信息格式异常，请稍后重试。'));
     }
+  }
+
+  String? _resolveToken(String? sessionToken, Object? authorizationHeader) {
+    final direct = sessionToken?.trim();
+    if (direct != null && direct.isNotEmpty) return direct;
+    if (authorizationHeader is String) {
+      final trimmed = authorizationHeader.trim();
+      if (trimmed.length > 7 &&
+          trimmed.substring(0, 7).toLowerCase() == 'bearer ') {
+        final bearerToken = trimmed.substring(7).trim();
+        if (bearerToken.isNotEmpty) return bearerToken;
+      }
+    }
+    return null;
   }
 
   String _keyFor(String? cacheIdentity) {

@@ -139,8 +139,8 @@ android {
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
         // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
         // flag during build.
-        versionCode = 126111
-        versionName = "v1.26.11.1"
+        versionCode = 1261201
+        versionName = "v1.26.12.1"
     }
 
     signingConfigs {

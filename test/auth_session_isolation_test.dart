@@ -18,6 +18,13 @@ import 'package:fingertip_pie/features/profile/presentation/providers/user_provi
 
 import 'support/stub_adapter.dart';
 
+String makeJwt(Map<String, dynamic> payload) {
+  final encoded = base64Url
+      .encode(utf8.encode(jsonEncode(payload)))
+      .replaceAll('=', '');
+  return 'eyJhbGciOiJub25lIn0.$encoded.signature';
+}
+
 class SessionAuth extends Auth {
   @override
   Future<AuthSession?> build() async => const AuthSession(
@@ -236,6 +243,103 @@ void main() {
             '旧会话',
           );
         }
+      },
+    );
+  }
+
+  test(
+    'fetchCurrentUser verifies and caches profile when getUserInfo omits openId',
+    () async {
+      final token = makeJwt({
+        'auth': {'openId': 'open', 'userId': 1001},
+      });
+      final repository = UserRepository(dio, preferences);
+      dio.httpClientAdapter = StubAdapter(
+        (_) => jsonResponse({
+          'code': 0,
+          'data': {'id': 1, 'userId': 1001, 'name': '无OpenId资料'},
+        }),
+      );
+
+      final directResult = await repository.fetchCurrentUser(
+        cacheIdentity: 'open',
+        sessionToken: token,
+      );
+      expect(directResult, isA<Success<UserModel>>());
+      expect((directResult as Success<UserModel>).data.openId, 'open');
+      expect(
+        (await repository.loadCached(cacheIdentity: 'open'))?.name,
+        '无OpenId资料',
+      );
+
+      await preferences.remove('cached_current_user:open');
+      final headerDio = Dio(BaseOptions(baseUrl: 'https://example.test'))
+        ..interceptors.add(
+          InterceptorsWrapper(
+            onRequest: (options, handler) {
+              options.headers['Authorization'] = 'Bearer $token';
+              handler.next(options);
+            },
+          ),
+        )
+        ..httpClientAdapter = StubAdapter(
+          (_) => jsonResponse({
+            'code': 0,
+            'data': {'id': 1, 'userId': 1001, 'name': '请求头Token资料'},
+          }),
+        );
+      addTearDown(() => headerDio.close(force: true));
+
+      final headerRepository = UserRepository(headerDio, preferences);
+      final headerResult = await headerRepository.fetchCurrentUser(
+        cacheIdentity: 'open',
+      );
+      expect(headerResult, isA<Success<UserModel>>());
+      expect((headerResult as Success<UserModel>).data.openId, 'open');
+      expect(
+        (await headerRepository.loadCached(cacheIdentity: 'open'))?.name,
+        '请求头Token资料',
+      );
+    },
+  );
+
+  for (final scenario in <({String name, String token})>[
+    (
+      name: 'mismatched JWT openId',
+      token: makeJwt({
+        'auth': {'openId': 'other-open', 'userId': 1001},
+      }),
+    ),
+    (
+      name: 'mismatched JWT userId',
+      token: makeJwt({
+        'auth': {'openId': 'open', 'userId': 9999},
+      }),
+    ),
+    (name: 'opaque token', token: 'opaque-token'),
+  ]) {
+    test(
+      'fetchCurrentUser rejects omitted openId and writes no cache (${scenario.name})',
+      () async {
+        final repository = UserRepository(dio, preferences);
+        dio.httpClientAdapter = StubAdapter(
+          (_) => jsonResponse({
+            'code': 0,
+            'data': {'id': 1, 'userId': 1001, 'name': '异常资料'},
+          }),
+        );
+
+        final result = await repository.fetchCurrentUser(
+          cacheIdentity: 'open',
+          sessionToken: scenario.token,
+        );
+
+        expect(result, isA<Failure<UserModel>>());
+        expect(
+          (result as Failure<UserModel>).exception.message,
+          contains('不一致'),
+        );
+        expect(preferences.containsKey('cached_current_user:open'), isFalse);
       },
     );
   }

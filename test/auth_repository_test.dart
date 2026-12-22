@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -6,10 +8,18 @@ import 'package:fingertip_pie/core/config/api_endpoints.dart';
 import 'package:fingertip_pie/core/constants/app_constants.dart';
 import 'package:fingertip_pie/core/network/api_result.dart';
 import 'package:fingertip_pie/core/network/dio_client.dart';
+import 'package:fingertip_pie/core/security/jwt_claims.dart';
 import 'package:fingertip_pie/core/storage/token_storage.dart';
 import 'package:fingertip_pie/features/auth/data/repositories/auth_repository.dart';
 
 import 'support/stub_adapter.dart';
+
+String makeJwt(Map<String, dynamic> payload) {
+  final encoded = base64Url
+      .encode(utf8.encode(jsonEncode(payload)))
+      .replaceAll('=', '');
+  return 'eyJhbGciOiJub25lIn0.$encoded.signature';
+}
 
 ResponseBody accountResponse(String openId) => jsonResponse({
   'code': 0,
@@ -312,4 +322,155 @@ void main() {
     expect(await repository.restoreSession(), isNull);
     expect(await storage.getSession(), isNull);
   });
+
+  test('JwtClaims extracts openId and integer userId safely', () {
+    final nestedToken = makeJwt({
+      'auth': {'openId': ' test-open ', 'userId': 1001},
+    });
+    expect(JwtClaims.openId(nestedToken), 'test-open');
+    expect(JwtClaims.userId(nestedToken), 1001);
+
+    final stringIdToken = makeJwt({
+      'openId': 'top-open',
+      'userId': '2002',
+    });
+    expect(JwtClaims.openId(stringIdToken), 'top-open');
+    expect(JwtClaims.userId(stringIdToken), 2002);
+
+    final nonIntToken = makeJwt({
+      'auth': {'openId': '   ', 'userId': 12.5},
+    });
+    expect(JwtClaims.openId(nonIntToken), isNull);
+    expect(JwtClaims.userId(nonIntToken), isNull);
+
+    final nonNumericToken = makeJwt({
+      'auth': {'userId': 'abc'},
+    });
+    expect(JwtClaims.userId(nonNumericToken), isNull);
+
+    for (final invalid in [
+      'invalid',
+      'a.b',
+      'a.!!!.c',
+      'a.${base64Url.encode(utf8.encode('[]')).replaceAll('=', '')}.c',
+    ]) {
+      expect(JwtClaims.openId(invalid), isNull);
+      expect(JwtClaims.userId(invalid), isNull);
+    }
+  });
+
+  for (final profileData in [
+    {'id': 1, 'userId': 1001},
+    {'id': 1, 'userId': 1001, 'openId': ''},
+  ]) {
+    test(
+      'login succeeds and populates openId when getUserInfo omits openId ($profileData)',
+      () async {
+        final jwt = makeJwt({
+          'auth': {'openId': 'test-open', 'userId': 1001},
+        });
+        dio.httpClientAdapter = StubAdapter((request) {
+          if (request.method == 'GET') {
+            expect(request.headers['Authorization'], 'Bearer $jwt');
+            return jsonResponse({'code': 0, 'data': profileData});
+          }
+          return jsonResponse({'code': 0, 'data': jwt});
+        });
+
+        final result = await repository.login(
+          openId: ' test-open ',
+          littleOpenId: '',
+        );
+
+        expect(result, isA<Success<VerifiedLogin>>());
+        final login = (result as Success<VerifiedLogin>).data;
+        expect(login.user.openId, 'test-open');
+        expect(login.user.userId, 1001);
+        expect(await storage.getToken(), jwt);
+        expect((await storage.getSession())?.openId, 'test-open');
+      },
+    );
+  }
+
+  for (final scenario in <({String name, String token, Map<String, dynamic> data})>[
+    (
+      name: 'omits openId with opaque token',
+      token: 'new-token',
+      data: {'id': 1, 'userId': 1001},
+    ),
+    (
+      name: 'omits openId with mismatched JWT openId',
+      token: makeJwt({
+        'auth': {'openId': 'other-open', 'userId': 1001},
+      }),
+      data: {'id': 1, 'userId': 1001},
+    ),
+    (
+      name: 'omits openId with mismatched JWT userId',
+      token: makeJwt({
+        'auth': {'openId': 'test-open', 'userId': 9999},
+      }),
+      data: {'id': 1, 'userId': 1001},
+    ),
+    (
+      name: 'omits openId with missing JWT userId',
+      token: makeJwt({
+        'auth': {'openId': 'test-open'},
+      }),
+      data: {'id': 1, 'userId': 1001},
+    ),
+    (
+      name: 'includes matching openId but contradicts JWT openId',
+      token: makeJwt({
+        'auth': {'openId': 'other-open', 'userId': 1001},
+      }),
+      data: {'id': 1, 'userId': 1001, 'openId': 'test-open'},
+    ),
+    (
+      name: 'includes matching openId but contradicts JWT userId',
+      token: makeJwt({
+        'auth': {'openId': 'test-open', 'userId': 9999},
+      }),
+      data: {'id': 1, 'userId': 1001, 'openId': 'test-open'},
+    ),
+    (
+      name: 'omits openId and returns empty string for numeric field',
+      token: makeJwt({
+        'auth': {'openId': 'test-open', 'userId': 1001},
+      }),
+      data: {'id': 1, 'userId': 1001, 'classId': '', 'startYear': ''},
+    ),
+  ]) {
+    test(
+      'login rejects invalid identity verification (${scenario.name})',
+      () async {
+        await storage.saveToken(
+          jwtToken: 'previous-token',
+          openId: 'previous-account',
+          littleOpenId: 'previous-little',
+        );
+        await storage.clearToken();
+        dio.httpClientAdapter = StubAdapter(
+          (request) => request.method == 'GET'
+              ? jsonResponse({'code': 0, 'data': scenario.data})
+              : jsonResponse({'code': 0, 'data': scenario.token}),
+        );
+
+        final result = await repository.login(
+          openId: 'test-open',
+          littleOpenId: '',
+        );
+
+        expect(
+          (result as Failure<VerifiedLogin>).exception.message,
+          contains('账号信息异常'),
+        );
+        expect(await storage.getToken(), isNull);
+        expect(
+          (await storage.getSavedLoginIdentity())?.openId,
+          'previous-account',
+        );
+      },
+    );
+  }
 }

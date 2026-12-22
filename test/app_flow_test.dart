@@ -4,6 +4,7 @@ import 'package:fingertip_pie/core/device/activity_device_info_service.dart';
 import 'support/privacy_preferences.dart';
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:fingertip_pie/features/activity/data/models/activity.dart';
 import 'package:fingertip_pie/features/activity/domain/activity_registration_draft.dart';
@@ -2611,4 +2612,81 @@ void appFlowTests({bool loginProfileOnly = false}) {
     );
     expect(fieldBottom.dy, lessThan(444));
   });
+
+  testWidgets(
+    'login succeeds and profile dialog displays masked openId when getUserInfo omits openId',
+    (tester) async {
+      const openId = 'test-openid-1234';
+      final encodedPayload = base64Url
+          .encode(
+            utf8.encode(
+              jsonEncode({
+                'auth': {'openId': openId, 'userId': 1001},
+              }),
+            ),
+          )
+          .replaceAll('=', '');
+      final issuedJwt = 'eyJhbGciOiJub25lIn0.$encodedPayload.signature';
+      var getUserInfoRequests = 0;
+
+      apiClient.dio.httpClientAdapter = StubAdapter((request) {
+        switch (request.path) {
+          case ApiEndpoints.login:
+            return jsonResponse({'code': 0, 'data': issuedJwt});
+          case ApiEndpoints.userInfo:
+            getUserInfoRequests++;
+            expect(request.headers['Authorization'], 'Bearer $issuedJwt');
+            return jsonResponse({
+              'code': 0,
+              'message': '成功',
+              'data': {
+                'id': 1,
+                'userId': 1001,
+                'schoolId': 6,
+                'name': '测试用户',
+                'schoolName': '测试学校',
+                'sex': 1,
+                'labelList': <Object?>[],
+                'roles': <Object?>[],
+              },
+            });
+          case ApiEndpoints.activityList:
+          case ApiEndpoints.myActivities:
+            return jsonResponse({
+              'code': 0,
+              'data': {'records': <Object?>[], 'pages': 0, 'total': 0},
+            });
+          default:
+            return jsonResponse({'code': 0, 'data': <Object?>[]});
+        }
+      });
+      container.dispose();
+      container = createContainer(AuthRepository(apiClient.dio, storage));
+
+      await mount(tester);
+      await tester.enterText(find.byKey(const Key('openIdField')), openId);
+      await tester.enterText(find.byKey(const Key('passwordField')), 'pass123');
+      await tester.pump();
+      await tester.ensureVisible(find.byKey(const Key('loginButton')));
+      await tester.tap(find.byKey(const Key('loginButton')));
+      await pumpFrames(tester);
+
+      expect(container.read(appRouterProvider).state.uri.path, '/activity');
+      expect(getUserInfoRequests, 1);
+      expect(find.byType(ActivityPage), findsOneWidget);
+
+      await tester.tap(find.text('我的').last);
+      await pumpFrames(tester);
+      expect(find.byType(ProfilePage), findsOneWidget);
+      expect(find.text('测试用户'), findsOneWidget);
+      expect(getUserInfoRequests, 1);
+
+      await tester.tap(find.text('查看资料'));
+      await pumpFrames(tester);
+      expect(find.text('账号资料'), findsOneWidget);
+      expect(find.text('测试用户'), findsAtLeastNWidgets(1));
+      expect(find.text('test••••1234'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

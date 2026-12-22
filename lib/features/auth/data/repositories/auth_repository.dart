@@ -12,6 +12,7 @@ import '../../../../core/utils/app_logger.dart';
 import '../../../../core/security/jwt_claims.dart';
 import '../../../schedule/data/repositories/schedule_repository.dart';
 import '../../../profile/data/models/user_model.dart';
+import '../../../profile/domain/user_identity_verifier.dart';
 import '../models/auth_session.dart';
 import '../models/login_request.dart';
 import '../models/login_response.dart';
@@ -113,12 +114,18 @@ class AuthRepository {
       }
       final data = body['data'];
       if (data is! Map<String, dynamic>) throw const FormatException();
-      user = UserModel.fromJson(data);
-      if (user.id == null ||
-          user.userId == null ||
-          user.openId?.trim() != request.openId) {
+      final parsedUser = UserModel.fromJson(data);
+      final verifiedUser = verifyUserIdentity(
+        user: parsedUser,
+        expectedOpenId: request.openId,
+        token: token,
+        allowTrimmedResponseOpenId: true,
+        requireProfileId: true,
+      );
+      if (verifiedUser == null) {
         throw const FormatException();
       }
+      user = verifiedUser;
     } on DioException catch (error) {
       return ApiResult.failure(ApiException.fromDio(error));
     } catch (_) {
